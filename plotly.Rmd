@@ -1,0 +1,105 @@
+---
+title: "Here are some plotly plots"
+output: html_document
+---
+
+Interactivity is great.
+
+Here's the tidyverse.
+
+```{r, message = FALSE}
+library(tidyverse)
+library(plotly)
+
+library(p8105.datasets)
+```
+
+
+Let's load the AirBnB dataset.
+
+```{r}
+data("nyc_airbnb")
+
+# dataset is much smaller than what we started out with
+nyc_airbnb = 
+  nyc_airbnb |> 
+  mutate(
+    # rating out of 5
+    rating = review_scores_location / 2
+  ) |> 
+  # focus on what columns we need, using whole dataset takes up too much space and time
+  select(
+    neighbourhood_group, neighbourhood, rating,
+    price, room_type, lat, long
+  ) |> 
+  filter(
+    neighbourhood_group == "Manhattan",
+    room_type == "Entire home/apt",
+    price <= 500,
+    price >= 100
+  )
+```
+
+
+Let's make a scatterplot!!!! But interactive this time.
+
+```{r}
+nyc_airbnb |> 
+  mutate(
+    # label when you hoover over points tells you price and rating, /n creates a new line
+    label = str_c("Price: $", price, "\nRating: ", rating) 
+  ) |> 
+  plot_ly(
+    x = ~lat, y = ~long, color = ~price,
+    text = ~label, 
+    # type of plot, alpha is for transparency
+    type = "scatter", mode = "markers", alpha = 0.5
+  )
+```
+
+
+Let's make a boxplot.
+
+```{r}
+nyc_airbnb |> 
+  mutate(
+    # reorder neighborhood by increasing price
+    neighbourhood = fct_reorder(neighbourhood, price)
+  ) |> 
+  plot_ly(
+    x = ~neighbourhood, y = ~price, color = ~neighbourhood,
+    type = "box", colors = "viridis"
+  )
+```
+
+
+Maybe barcharts next?
+
+```{r}
+nyc_airbnb |> 
+  # count() tells you the number of times each neighborhood shows up in the dataset (n would be the number of airbnb's in each neighborhood in this case)
+  count(neighbourhood) |> 
+  mutate(
+    neighbourhood = fct_reorder(neighbourhood, n)
+  ) |> 
+  plot_ly(
+    x = ~neighbourhood, y = ~n,
+    type = "bar")
+```
+
+## ggplotly
+
+don't use this often.
+
+```{r}
+# you can do everything in ggplot, then use ggplotly to add interactivity quickly but it is not good to show others
+ggp_scatterplot = 
+  nyc_airbnb |> 
+  ggplot(aes(x = lat, y = long, color = price)) + 
+  geom_point()
+
+ggplotly(ggp_scatterplot)
+```
+
+
+
